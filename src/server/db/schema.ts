@@ -180,6 +180,10 @@ export const availabilityRule = sqliteTable(
     /** Inclusive local dates (YYYY-MM-DD), optional. */
     validFrom: text("valid_from"),
     validUntil: text("valid_until"),
+    /** Repeat every N weeks (1 = weekly). */
+    intervalWeeks: integer("interval_weeks").notNull().default(1),
+    /** Monday of the first week the rule applies; required when intervalWeeks > 1. */
+    anchorDate: text("anchor_date"),
     paused: integer("paused", { mode: "boolean" }).notNull().default(false),
     /** Higher position wins when rules overlap. */
     position: integer("position").notNull().default(0),

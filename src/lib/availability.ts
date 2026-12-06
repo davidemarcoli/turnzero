@@ -30,6 +30,10 @@ export type RuleInput = {
   paused: boolean;
   position: number;
   createdAt?: Date | number;
+  /** Repeat every N weeks (default 1). */
+  intervalWeeks?: number;
+  /** Any date in the first week the rule applies (required when intervalWeeks > 1). */
+  anchorDate?: string | null;
 };
 
 export const STATE_CODE: Record<AvailabilityState, string> = { YES: "Y", MAYBE: "M", NO: "N", UNSET: "-" };
@@ -39,12 +43,25 @@ export const CODE_SOURCE: Record<string, SlotSource> = { o: "override", r: "rule
 
 export const weekdayBit = (dayOfWeek: number) => 1 << (dayOfWeek - 1);
 
+/** Monday-based week number since the Unix epoch for an ISO date (cheap, no Temporal). */
+export function weekIndex(isoDate: string): number {
+  const [y, m, d] = isoDate.split("-").map(Number);
+  const days = Date.UTC(y, m - 1, d) / 86_400_000;
+  // 1970-01-01 was a Thursday; shifting by 3 days makes weeks start on Monday.
+  return Math.floor((days + 3) / 7);
+}
+
 export function ruleMatches(rule: RuleInput, local: LocalParts): boolean {
   if (rule.paused) return false;
   if ((rule.weekdays & weekdayBit(local.dayOfWeek)) === 0) return false;
   if (local.minute < rule.startMin || local.minute >= rule.endMin) return false;
   if (rule.validFrom && local.date < rule.validFrom) return false;
   if (rule.validUntil && local.date > rule.validUntil) return false;
+  const interval = rule.intervalWeeks ?? 1;
+  if (interval > 1 && rule.anchorDate) {
+    const weeks = weekIndex(local.date) - weekIndex(rule.anchorDate);
+    if (weeks < 0 || weeks % interval !== 0) return false;
+  }
   return true;
 }
 

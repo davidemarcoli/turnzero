@@ -200,7 +200,12 @@
     "timezone": "Zeiten in {tz}",
     "saved": "Regel gespeichert",
     "deleted": "Regel gelöscht",
-    "priorityHint": "Wenn sich Regeln überschneiden, gewinnt die weiter unten stehende."
+    "priorityHint": "Wenn sich Regeln überschneiden, gewinnt die weiter unten stehende.",
+    "repeat": "Wiederholen",
+    "everyNWeeks": "{count, plural, one {Jede Woche} other {Alle # Wochen}}",
+    "firstWeek": "Erste Woche",
+    "firstWeekHint": "Gilt in der Woche ab {date} (KW {week}) und danach alle {count} Wochen.",
+    "summaryInterval": "alle {count} Wochen ab KW {week}"
   },
   "sessions": {
     "title": "Spieleabende",

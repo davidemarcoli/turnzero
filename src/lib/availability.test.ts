@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { resolveAvailability, weekdayBit, type AvailabilityState, type RuleInput } from "./availability";
+import { resolveAvailability, weekdayBit, weekIndex, type AvailabilityState, type RuleInput } from "./availability";
 import { buildDays, localToInstant } from "./calendar";
 
 const TZ = "Europe/Zurich";
@@ -130,5 +130,39 @@ describe("resolveAvailability", () => {
         expect(at(21 * 60)?.state, date).toBe("UNSET");
       }
     });
+  });
+});
+
+describe("every X weeks", () => {
+  const biweekly = (r: Partial<RuleInput> = {}) =>
+    rule({ intervalWeeks: 2, anchorDate: "2026-12-09", ...r }); // anchor: any day of the week of Mon 2026-12-07
+
+  it("applies in the anchor week and every second week after it", () => {
+    expect(resolveDay("2026-12-11", [biweekly()]).at(19 * 60)?.state).toBe("YES");
+    expect(resolveDay("2026-12-18", [biweekly()]).at(19 * 60)?.state).toBe("UNSET");
+    expect(resolveDay("2026-12-25", [biweekly()]).at(19 * 60)?.state).toBe("YES");
+    expect(resolveDay("2027-01-08", [biweekly()]).at(19 * 60)?.state).toBe("YES");
+  });
+
+  it("does not apply before the first week", () => {
+    expect(resolveDay("2026-11-27", [biweekly()]).at(19 * 60)?.state).toBe("UNSET");
+  });
+
+  it("supports longer intervals across year boundaries", () => {
+    const every3 = rule({ intervalWeeks: 3, anchorDate: "2026-12-11" });
+    const fridays = ["2026-12-11", "2026-12-18", "2026-12-25", "2027-01-01", "2027-01-08"];
+    expect(fridays.map((d) => resolveDay(d, [every3]).at(19 * 60)?.state)).toEqual(["YES", "UNSET", "UNSET", "YES", "UNSET"]);
+  });
+
+  it("keeps working across DST changes", () => {
+    const sundays = rule({ weekdays: weekdayBit(7), intervalWeeks: 2, anchorDate: "2026-10-25" });
+    expect(resolveDay("2026-10-25", [sundays]).at(19 * 60)?.state).toBe("YES");
+    expect(resolveDay("2026-11-01", [sundays]).at(19 * 60)?.state).toBe("UNSET");
+    expect(resolveDay("2026-11-08", [sundays]).at(19 * 60)?.state).toBe("YES");
+  });
+
+  it("weekIndex is Monday-based", () => {
+    expect(weekIndex("2026-12-07")).toBe(weekIndex("2026-12-13"));
+    expect(weekIndex("2026-12-14")).toBe(weekIndex("2026-12-07") + 1);
   });
 });

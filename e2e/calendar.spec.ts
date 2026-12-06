@@ -124,3 +124,29 @@ test("month view shows the best status per day and jumps to the week", async ({ 
   await expect(page.getByTestId("week-grid")).toBeVisible();
   await expect(page).toHaveURL(new RegExp(`date=${MONDAY}`));
 });
+
+test("rules can repeat every second week from a chosen first week", async ({ page, context }) => {
+  await loginAs(context, uniqueName("Biweekly"));
+  const groupId = await createGroup(page, uniqueName("Biweekly Group"));
+  await page.goto(`/g/${groupId}?date=${FRIDAY}&mode=edit`);
+
+  await page.getByTestId("open-rules").click();
+  await page.getByTestId("add-rule").click();
+  await page.getByTestId("rule-repeat").selectOption("2");
+  await page.getByTestId("rule-anchor").fill(FRIDAY);
+  await expect(page.getByTestId("rule-anchor-hint")).toContainText("KW 2");
+  await page.getByTestId("save-rule").click();
+  await expect(page.getByTestId("rule-list")).toContainText("alle 2 Wochen ab KW 2");
+  await page.keyboard.press("Escape");
+  await expect(page.getByTestId("rules-dialog")).toBeHidden();
+
+  // Week of the anchor: applies. One week later: not. Two weeks later: applies again.
+  await expect(cell(page, FRIDAY, 19 * 60)).toHaveAttribute("data-source", "r");
+  await page.goto(`/g/${groupId}?date=2027-01-22&mode=edit`);
+  await expect(cell(page, "2027-01-22", 19 * 60)).toHaveAttribute("data-state", "-");
+  await page.goto(`/g/${groupId}?date=2027-01-29&mode=edit`);
+  await expect(cell(page, "2027-01-29", 19 * 60)).toHaveAttribute("data-state", "Y");
+  // Before the first week: nothing.
+  await page.goto(`/g/${groupId}?date=2027-01-01&mode=edit`);
+  await expect(cell(page, "2027-01-01", 19 * 60)).toHaveAttribute("data-state", "-");
+});

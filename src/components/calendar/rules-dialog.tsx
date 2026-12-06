@@ -13,6 +13,7 @@ import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { weekdayBit, type RuleState } from "@/lib/availability";
+import { isoWeek, startOfWeek, todayIn } from "@/lib/calendar";
 import { useTRPC } from "@/lib/trpc/client";
 import { cn } from "@/lib/utils";
 import { BrushSwatch } from "./paint-toolbar";
@@ -26,9 +27,12 @@ type RuleForm = {
   validFrom: string;
   validUntil: string;
   paused: boolean;
+  intervalWeeks: number;
+  /** Any date in the first week (only used when intervalWeeks > 1). */
+  anchorDate: string;
 };
 
-const EMPTY: RuleForm = {
+const emptyForm = (timezone: string): RuleForm => ({
   weekdays: weekdayBit(5),
   startMin: 18 * 60,
   endMin: 23 * 60,
@@ -36,7 +40,9 @@ const EMPTY: RuleForm = {
   validFrom: "",
   validUntil: "",
   paused: false,
-};
+  intervalWeeks: 1,
+  anchorDate: todayIn(timezone),
+});
 const HALF_HOURS = Array.from({ length: 49 }, (_, i) => i * 30);
 // 2024-01-01 was a Monday – used to get localized weekday names.
 const weekdayDate = (dow: number) => `2024-01-0${dow}`;
@@ -89,6 +95,8 @@ export function RulesDialog({
       validFrom: f.validFrom || null,
       validUntil: f.validUntil || null,
       paused: f.paused,
+      intervalWeeks: f.intervalWeeks,
+      anchorDate: f.intervalWeeks > 1 ? f.anchorDate : null,
     };
     if (editing.id) await update.mutateAsync({ id: editing.id, data });
     else await create.mutateAsync(data);
@@ -141,6 +149,9 @@ export function RulesDialog({
                       </div>
                       <div className="truncate text-xs text-muted-foreground">
                         {t(`states.${r.state}`)}
+                        {r.intervalWeeks > 1 &&
+                          r.anchorDate &&
+                          ` · ${t("rules.summaryInterval", { count: r.intervalWeeks, week: isoWeek(r.anchorDate) })}`}
                         {(r.validFrom || r.validUntil) &&
                           ` · ${r.validFrom ? fmt.date(r.validFrom, { dateStyle: "medium" }) : "…"} – ${
                             r.validUntil ? fmt.date(r.validUntil, { dateStyle: "medium" }) : "…"
@@ -167,6 +178,8 @@ export function RulesDialog({
                             validFrom: r.validFrom ?? "",
                             validUntil: r.validUntil ?? "",
                             paused: r.paused,
+                            intervalWeeks: r.intervalWeeks,
+                            anchorDate: r.anchorDate ?? todayIn(timezone),
                           },
                         })
                       }
@@ -188,7 +201,7 @@ export function RulesDialog({
             {(rules.data?.length ?? 0) > 1 && (
               <p className="text-xs text-muted-foreground">{t("rules.priorityHint")}</p>
             )}
-            <Button onClick={() => setEditing({ id: null, form: EMPTY })} data-testid="add-rule">
+            <Button onClick={() => setEditing({ id: null, form: emptyForm(timezone) })} data-testid="add-rule">
               <PlusIcon />
               {t("rules.add")}
             </Button>
@@ -253,6 +266,45 @@ function RuleEditor({
             );
           })}
         </div>
+      </div>
+      <div className="grid grid-cols-2 gap-3">
+        <div className="space-y-2">
+          <Label htmlFor="rule-repeat">{t("rules.repeat")}</Label>
+          <NativeSelect
+            id="rule-repeat"
+            value={form.intervalWeeks}
+            onChange={(e) => set("intervalWeeks", Number(e.target.value))}
+            data-testid="rule-repeat"
+          >
+            {[1, 2, 3, 4, 6, 8].map((n) => (
+              <option key={n} value={n}>
+                {t("rules.everyNWeeks", { count: n })}
+              </option>
+            ))}
+          </NativeSelect>
+        </div>
+        {form.intervalWeeks > 1 && (
+          <div className="space-y-2">
+            <Label htmlFor="rule-anchor">{t("rules.firstWeek")}</Label>
+            <Input
+              id="rule-anchor"
+              type="date"
+              required
+              value={form.anchorDate}
+              onChange={(e) => e.target.value && set("anchorDate", e.target.value)}
+              data-testid="rule-anchor"
+            />
+          </div>
+        )}
+        {form.intervalWeeks > 1 && form.anchorDate && (
+          <p className="col-span-2 text-xs text-muted-foreground" data-testid="rule-anchor-hint">
+            {t("rules.firstWeekHint", {
+              date: fmt.date(startOfWeek(form.anchorDate), { day: "numeric", month: "long" }),
+              week: isoWeek(form.anchorDate),
+              count: form.intervalWeeks,
+            })}
+          </p>
+        )}
       </div>
       <div className="grid grid-cols-2 gap-3">
         <div className="space-y-2">

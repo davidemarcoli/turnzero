@@ -2,7 +2,7 @@ import { TRPCError } from "@trpc/server";
 import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import { z } from "zod";
 import { encodeSources, encodeStates, type AvailabilityState } from "@/lib/availability";
-import { buildDays, isValidISODate, SLOT_MS } from "@/lib/calendar";
+import { buildDays, isValidISODate, SLOT_MS, startOfWeek } from "@/lib/calendar";
 import { loadAvailability } from "@/server/availability";
 import { isValidTimeZone } from "@/lib/time";
 import {
@@ -30,7 +30,18 @@ const ruleInput = z
     validFrom: isoDate.nullable(),
     validUntil: isoDate.nullable(),
     paused: z.boolean(),
+    intervalWeeks: z.number().int().min(1).max(8).default(1),
+    anchorDate: isoDate.nullable().default(null),
   })
+  .refine((r) => r.intervalWeeks === 1 || r.anchorDate != null, {
+    message: "A first week is required",
+    path: ["anchorDate"],
+  })
+  .transform((r) => ({
+    ...r,
+    // Normalize to the Monday of that week; irrelevant (null) for weekly rules.
+    anchorDate: r.intervalWeeks > 1 && r.anchorDate ? startOfWeek(r.anchorDate) : null,
+  }))
   .refine((r) => r.startMin < r.endMin, { message: "End must be after start", path: ["endMin"] })
   .refine((r) => !r.validFrom || !r.validUntil || r.validFrom <= r.validUntil, {
     message: "Invalid date range",

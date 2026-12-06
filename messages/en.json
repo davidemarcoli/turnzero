@@ -200,7 +200,12 @@
     "timezone": "Times in {tz}",
     "saved": "Rule saved",
     "deleted": "Rule deleted",
-    "priorityHint": "When rules overlap, the one further down wins."
+    "priorityHint": "When rules overlap, the one further down wins.",
+    "repeat": "Repeat",
+    "everyNWeeks": "{count, plural, one {Every week} other {Every # weeks}}",
+    "firstWeek": "First week",
+    "firstWeekHint": "Applies in the week of {date} (week {week}) and then every {count} weeks.",
+    "summaryInterval": "every {count} weeks from week {week}"
   },
   "sessions": {
     "title": "Sessions",
