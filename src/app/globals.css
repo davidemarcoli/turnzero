@@ -200,3 +200,65 @@
 .prose-notes :where(strong) { font-weight: 600; }
 .prose-notes :where(h1, h2, h3) { font-weight: 600; margin-top: 0.5rem; }
 .prose-notes :where(code) { font-family: var(--font-mono); font-size: 0.85em; }
+
+/* ------------------------------------------------------------------ */
+/* Calendar walkthrough (driver.js) themed with our tokens             */
+/* ------------------------------------------------------------------ */
+.driver-popover.turnzero-tour {
+  background: var(--popover);
+  color: var(--popover-foreground);
+  border-radius: calc(var(--radius) * 1.4);
+  box-shadow: 0 10px 30px -10px rgb(0 0 0 / 0.35), 0 0 0 1px color-mix(in oklch, var(--foreground) 10%, transparent);
+  padding: 1rem 1.1rem;
+  max-width: min(22rem, calc(100vw - 2rem));
+  font-family: var(--font-sans);
+}
+.turnzero-tour .driver-popover-title {
+  font: 600 1rem/1.35 var(--font-sans);
+  letter-spacing: -0.01em;
+}
+.turnzero-tour .driver-popover-description {
+  margin-top: 0.35rem;
+  font: 400 0.875rem/1.5 var(--font-sans);
+  color: var(--muted-foreground);
+}
+.turnzero-tour .driver-popover-progress-text {
+  font-size: 0.75rem;
+  color: var(--muted-foreground);
+}
+.turnzero-tour .driver-popover-footer {
+  margin-top: 1rem;
+}
+.turnzero-tour .driver-popover-navigation-btns button {
+  all: unset;
+  cursor: pointer;
+  font: 500 0.875rem/1 var(--font-sans);
+  padding: 0.6rem 0.85rem;
+  border-radius: calc(var(--radius) * 0.8);
+  border: 1px solid var(--border);
+  color: var(--foreground);
+  background: var(--background);
+}
+.turnzero-tour .driver-popover-navigation-btns button + button {
+  margin-left: 0.4rem;
+}
+.turnzero-tour .driver-popover-navigation-btns .driver-popover-next-btn {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  border-color: var(--primary);
+}
+.turnzero-tour .driver-popover-navigation-btns button:focus-visible {
+  outline: 3px solid color-mix(in oklch, var(--ring) 50%, transparent);
+}
+.turnzero-tour .driver-popover-close-btn {
+  color: var(--muted-foreground);
+  width: 2rem;
+  height: 2rem;
+}
+.turnzero-tour .driver-popover-close-btn:hover {
+  color: var(--foreground);
+}
+.turnzero-tour .driver-popover-arrow-side-left.driver-popover-arrow { border-left-color: var(--popover); }
+.turnzero-tour .driver-popover-arrow-side-right.driver-popover-arrow { border-right-color: var(--popover); }
+.turnzero-tour .driver-popover-arrow-side-top.driver-popover-arrow { border-top-color: var(--popover); }
+.turnzero-tour .driver-popover-arrow-side-bottom.driver-popover-arrow { border-bottom-color: var(--popover); }

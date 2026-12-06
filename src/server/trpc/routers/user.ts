@@ -24,6 +24,11 @@ export const userRouter = createTRPCRouter({
       return { ok: true };
     }),
 
+  completeTour: protectedProcedure.mutation(async ({ ctx }) => {
+    await ctx.db.update(user).set({ tourCompletedAt: new Date() }).where(eq(user.id, ctx.user.id));
+    return { ok: true };
+  }),
+
   setTimezone: protectedProcedure
     .input(z.object({ timezone: z.string().refine(isValidTimeZone) }))
     .mutation(async ({ ctx, input }) => {

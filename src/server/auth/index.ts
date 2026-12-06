@@ -36,6 +36,7 @@ export const auth = betterAuth({
     additionalFields: {
       locale: { type: "string", required: false, input: false },
       timezone: { type: "string", required: false, input: false },
+      tourCompletedAt: { type: "date", required: false, input: false },
     },
   },
   session: {

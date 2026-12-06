@@ -19,7 +19,7 @@ import { useCalendarFormat } from "./use-format";
 const localParts = createLocalPartsResolver();
 
 /** Calendar + group features: session overlays, day notes, "plan session". */
-export function GroupCalendar({ groupId, userId }: { groupId: string; userId: string }) {
+export function GroupCalendar({ groupId, userId, showTour }: { groupId: string; userId: string; showTour: boolean }) {
   const t = useTranslations();
   const fmt = useCalendarFormat();
   const trpc = useTRPC();
@@ -123,6 +123,7 @@ export function GroupCalendar({ groupId, userId }: { groupId: string; userId: st
       <CalendarView
         groupId={groupId}
         userId={userId}
+        autoStartTour={showTour}
         ext={{
           onRangeChange: setRange,
           onPlan: (req) => setDraft({ start: req.start, end: req.end }),

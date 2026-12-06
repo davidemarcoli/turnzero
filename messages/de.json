@@ -286,5 +286,27 @@
     "testFailed": "Test fehlgeschlagen: {error}",
     "lastError": "Letzte Zustellung fehlgeschlagen: {error}",
     "invalid": "Das ist keine gültige Discord-Webhook-URL."
+  },
+  "tour": {
+    "show": "Tour anzeigen",
+    "next": "Weiter",
+    "prev": "Zurück",
+    "done": "Los geht's",
+    "progress": "{current} von {total}",
+    "welcomeTitle": "Willkommen bei {app}! 👋",
+    "welcomeBody": "Eine kurze Tour (unter einer Minute) zeigt dir, wie eure Runde hier den nächsten Spieleabend findet.",
+    "heatmapTitle": "Die Gruppen-Heatmap",
+    "heatmapBody": "Jede halbe Stunde zeigt, wie gut es für alle passt: dunkelgrün = alle können, hellgrün = möglich, gelb = Antworten fehlen. Klick auf ein Feld, um zu sehen, wer kann.",
+    "modeTitle": "Deine Verfügbarkeit",
+    "modeBody": "Hier wechselst du in deinen persönlichen Kalender und trägst ein, wann du Zeit hast.",
+    "brushesTitle": "Zeiten einmalen",
+    "brushesBody": "Wähle einen Pinsel und zieh über die Felder – auch über mehrere Tage. Tastenkürzel: 1–5 wählen den Pinsel, Strg/⌘+Z macht rückgängig.",
+    "brushesBodyTouch": "Aktiviere „Malen“, wähle einen Pinsel und wische über die Felder. Ohne Malmodus scrollst du ganz normal.",
+    "rulesTitle": "Wiederkehrende Zeiten",
+    "rulesBody": "Lege fest, wann du normalerweise kannst, z. B. „jeden Freitag 18–23 Uhr“. Einzelne Tage kannst du danach im Kalender jederzeit ändern.",
+    "sessionTitle": "Spieleabend planen",
+    "sessionBody": "Termin gefunden? Plane hier einen Spieleabend – oder direkt aus einem Heatmap-Feld heraus. Dort stimmt ihr auch über Spiele ab.",
+    "doneTitle": "Alles bereit! 🎲",
+    "doneBody": "Trag jetzt deine Verfügbarkeit ein – je mehr mitmachen, desto aussagekräftiger wird die Heatmap. Die Tour startest du jederzeit wieder über den ?-Knopf."
   }
 }

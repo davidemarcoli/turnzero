@@ -9,8 +9,8 @@ export function uniqueName(base: string) {
 }
 
 /** Signs a browser context in via the test-only auth endpoint. */
-export async function loginAs(context: BrowserContext, name: string) {
-  const res = await context.request.post("/api/test/login", { data: { name }, headers: { origin: BASE_URL } });
+export async function loginAs(context: BrowserContext, name: string, opts: { tour?: boolean } = {}) {
+  const res = await context.request.post("/api/test/login", { data: { name, ...opts }, headers: { origin: BASE_URL } });
   expect(res.ok()).toBeTruthy();
   return (await res.json()) as { userId: string };
 }

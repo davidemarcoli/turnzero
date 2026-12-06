@@ -9,6 +9,7 @@ Self-hosted availability & session planner for board game groups. Members paint 
 - **Group heatmap** with admin-configurable thresholds (players needed, "almost everyone" tolerance), member filter, per-slot detail (popover / bottom sheet) with the contiguous block and member breakdown
 - **Sessions**: proposed/confirmed/cancelled, overlays in week & month view, game suggestions with up-votes, location, snack list, Markdown notes, `.ics` download
 - **Day notes**, **Discord webhooks** (embeds, per-event toggles, test button, fault-tolerant delivery)
+- **First-visit walkthrough** of the calendar (driver.js), restartable via the ? button
 - **German (default) & English**, light/dark mode, Discord login only
 
 ## Stack

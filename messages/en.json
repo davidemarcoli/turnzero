@@ -286,5 +286,27 @@
     "testFailed": "Test failed: {error}",
     "lastError": "Last delivery failed: {error}",
     "invalid": "This is not a valid Discord webhook URL."
+  },
+  "tour": {
+    "show": "Show tour",
+    "next": "Next",
+    "prev": "Back",
+    "done": "Let's go",
+    "progress": "{current} of {total}",
+    "welcomeTitle": "Welcome to {app}! 👋",
+    "welcomeBody": "A quick tour (under a minute) shows you how your group finds its next game night.",
+    "heatmapTitle": "The group heatmap",
+    "heatmapBody": "Every half hour shows how well it works for everyone: dark green = everyone can, light green = possible, yellow = answers missing. Click a slot to see who can make it.",
+    "modeTitle": "Your availability",
+    "modeBody": "Switch to your personal calendar here to enter when you have time.",
+    "brushesTitle": "Paint your time",
+    "brushesBody": "Pick a brush and drag across the slots – even across several days. Shortcuts: 1–5 select a brush, Ctrl/⌘+Z undoes.",
+    "brushesBodyTouch": "Turn on “Paint”, pick a brush and swipe across the slots. With paint mode off you scroll as usual.",
+    "rulesTitle": "Recurring times",
+    "rulesBody": "Set when you're usually free, e.g. “every Friday 18:00–23:00”. You can still change single days in the calendar afterwards.",
+    "sessionTitle": "Plan a game night",
+    "sessionBody": "Found a good slot? Plan a session here – or straight from a heatmap slot. That's also where you vote on games.",
+    "doneTitle": "You're all set! 🎲",
+    "doneBody": "Now enter your availability – the more people join in, the more useful the heatmap gets. You can restart this tour anytime with the ? button."
   }
 }

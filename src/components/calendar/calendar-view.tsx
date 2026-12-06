@@ -8,6 +8,7 @@ import {
   ChevronRightIcon,
   ChevronsDownUpIcon,
   ChevronsUpDownIcon,
+  CircleHelpIcon,
   PaintbrushIcon,
   UsersIcon,
 } from "lucide-react";
@@ -17,6 +18,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Segmented } from "@/components/app/segmented";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useMediaQuery, useVisibleDayCount } from "@/hooks/use-media-query";
 import {
   addDays,
@@ -37,6 +39,7 @@ import { RulesDialog } from "./rules-dialog";
 import { SlotDetail, type PlanRequest } from "./slot-detail";
 import { BRUSHES, type Brush, type CalendarMode, type CalendarViewKind, type CellRef } from "./types";
 import { useAvailabilityEditor } from "./use-availability-editor";
+import { useCalendarTour } from "./use-calendar-tour";
 import { useCalendarFormat } from "./use-format";
 import { WeekGrid, type WeekGridProps } from "./week-grid";
 
@@ -51,7 +54,17 @@ export type CalendarExtensions = {
   toolbarExtra?: React.ReactNode;
 };
 
-export function CalendarView({ groupId, userId, ext = {} }: { groupId: string; userId: string; ext?: CalendarExtensions }) {
+export function CalendarView({
+  groupId,
+  userId,
+  autoStartTour = false,
+  ext = {},
+}: {
+  groupId: string;
+  userId: string;
+  autoStartTour?: boolean;
+  ext?: CalendarExtensions;
+}) {
   const t = useTranslations();
   const fmt = useCalendarFormat();
   const trpc = useTRPC();
@@ -174,6 +187,15 @@ export function CalendarView({ groupId, userId, ext = {} }: { groupId: string; u
 
   const editing = mode === "edit";
   const showBottomToolbar = editing && !finePointer;
+  const tour = useCalendarTour({
+    autoStart: autoStartTour,
+    ready: !!data,
+    touch: !finePointer,
+    enterEditMode: () => {
+      setSelected(null);
+      setParams({ mode: "edit" });
+    },
+  });
 
   const memberFilter = !editing && data && (
     <MemberFilter members={data.members} selected={filter} onChange={setFilter} />
@@ -218,6 +240,23 @@ export function CalendarView({ groupId, userId, ext = {} }: { groupId: string; u
           </h1>
           <div className="flex w-full flex-wrap items-center gap-2 sm:ml-auto sm:w-auto">
             {ext.toolbarExtra}
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <Button
+                    variant="ghost"
+                    size="icon-lg"
+                    className="size-11 sm:size-8"
+                    aria-label={t("tour.show")}
+                    onClick={tour.start}
+                    data-testid="start-tour"
+                  />
+                }
+              >
+                <CircleHelpIcon />
+              </TooltipTrigger>
+              <TooltipContent>{t("tour.show")}</TooltipContent>
+            </Tooltip>
             <Segmented
               label={t("calendar.week")}
               value={view}

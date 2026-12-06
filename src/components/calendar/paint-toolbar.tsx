@@ -57,7 +57,7 @@ export function PaintToolbar(props: Props) {
   const bottom = props.variant === "bottom";
 
   const brushes = (
-    <div role="radiogroup" aria-label={t("calendar.paintMode")} className="flex items-center gap-1">
+    <div role="radiogroup" aria-label={t("calendar.paintMode")} data-tour="brushes" className="flex items-center gap-1">
       {BRUSHES.map((b, i) => (
         <Tooltip key={b}>
           <TooltipTrigger

@@ -35,6 +35,8 @@ export const user = sqliteTable("user", {
   image: text("image"),
   locale: text("locale"),
   timezone: text("timezone"),
+  /** Set once the user finished (or dismissed) the calendar walkthrough. */
+  tourCompletedAt: integer("tour_completed_at", { mode: "timestamp_ms" }),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
 });
