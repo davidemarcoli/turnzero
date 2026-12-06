@@ -233,7 +233,7 @@ function RuleEditor({
     >
       <div className="space-y-2">
         <Label>{t("rules.weekdays")}</Label>
-        <div className="flex flex-wrap gap-1">
+        <div className="grid grid-cols-7 gap-1">
           {[1, 2, 3, 4, 5, 6, 7].map((d) => {
             const on = (form.weekdays & weekdayBit(d)) !== 0;
             return (
@@ -244,7 +244,7 @@ function RuleEditor({
                 data-testid={`weekday-${d}`}
                 onClick={() => set("weekdays", form.weekdays ^ weekdayBit(d))}
                 className={cn(
-                  "h-10 min-w-11 rounded-md border px-2 text-sm transition-colors",
+                  "h-11 min-w-0 rounded-md border text-sm transition-colors sm:h-10",
                   on ? "border-primary bg-primary text-primary-foreground" : "hover:bg-muted",
                 )}
               >
@@ -278,7 +278,7 @@ function RuleEditor({
       </div>
       <div className="space-y-2">
         <Label>{t("rules.state")}</Label>
-        <div className="flex flex-wrap gap-1" role="radiogroup">
+        <div className="grid grid-cols-3 gap-1" role="radiogroup">
           {(["YES", "MAYBE", "NO"] as const).map((s) => (
             <button
               key={s}
@@ -288,12 +288,13 @@ function RuleEditor({
               data-testid={`rule-state-${s}`}
               onClick={() => set("state", s)}
               className={cn(
-                "flex h-10 items-center gap-2 rounded-md border px-3 text-sm transition-colors hover:bg-muted",
+                "flex h-11 min-w-0 items-center justify-center gap-2 rounded-md border px-2 text-sm transition-colors hover:bg-muted sm:h-10",
                 form.state === s && "border-foreground/40 bg-muted font-medium",
               )}
             >
               <BrushSwatch brush={s} />
-              {t(`states.${s}`)}
+              <span className="truncate sm:hidden">{t(`statesShort.${s}`)}</span>
+              <span className="max-sm:hidden">{t(`states.${s}`)}</span>
             </button>
           ))}
         </div>

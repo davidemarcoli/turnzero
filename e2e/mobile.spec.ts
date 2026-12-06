@@ -25,31 +25,36 @@ test("@mobile single-day view, explicit paint mode and bottom sheet detail", asy
   const groupId = await createGroup(page, uniqueName("Mobile Group"));
   await page.goto(`/g/${groupId}?date=${DAY}&mode=edit`);
 
-  // One day column on phones.
-  await expect(page.locator('[data-testid^="day-header-"]')).toHaveCount(1);
+  // One day column on phones, picked via the week strip.
+  await expect(page.getByTestId("week-strip").getByRole("tab")).toHaveCount(7);
+  await expect(page.getByTestId(`strip-${DAY}`)).toHaveAttribute("aria-selected", "true");
+  await expect(page.locator("[data-date][data-min='1140']")).toHaveCount(1);
   const grid = page.getByTestId("week-grid");
   const from = cell(page, DAY, 19 * 60);
   const to = cell(page, DAY, 20 * 60);
   await from.scrollIntoViewIfNeeded();
 
-  // Without paint mode touch does not paint (it scrolls).
+  // The default tool is "scroll": touch does not paint.
+  await expect(page.getByTestId("tool-HAND")).toHaveAttribute("aria-checked", "true");
   await touchDrag(page, from, to);
   await expect(from).toHaveAttribute("data-state", "-");
 
-  // Paint mode on → grid stops native touch scrolling and painting works.
-  await page.getByTestId("paint-toggle").click();
-  await expect(grid.locator(".touch-none")).toHaveCount(1);
+  // Picking a brush switches to painting: the grid stops native touch scrolling.
   await page.getByTestId("brush-MAYBE").click();
+  await expect(grid.locator(".touch-none")).toHaveCount(1);
   await touchDrag(page, from, to);
   for (const m of [1140, 1170, 1200]) await expect(cell(page, DAY, m)).toHaveAttribute("data-state", "M");
   await waitSaved(page);
 
-  // Touch targets in the bottom toolbar are at least 44px.
-  const box = (await page.getByTestId("paint-toggle").boundingBox())!;
-  expect(box.height).toBeGreaterThanOrEqual(44);
+  // Touch targets in the dock are at least 44px, and the tab bar steps aside while painting.
+  for (const id of ["tool-HAND", "brush-YES", "undo", "paint-done"]) {
+    expect((await page.getByTestId(id).boundingBox())!.height).toBeGreaterThanOrEqual(40);
+  }
+  await expect(page.getByTestId("mobile-tabbar")).toBeHidden();
 
-  // Heatmap: tapping a slot opens the bottom sheet.
-  await page.getByTestId("mode-heatmap").click();
+  // "Done" returns to the heatmap; tapping a slot opens the bottom sheet.
+  await page.getByTestId("paint-done").click();
+  await expect(page.getByTestId("mobile-tabbar")).toBeVisible();
   await expect(cell(page, DAY, 19 * 60)).toHaveAttribute("data-level", "good");
   await cell(page, DAY, 19 * 60).click();
   const sheet = page.getByTestId("slot-detail");

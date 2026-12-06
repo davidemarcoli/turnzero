@@ -55,8 +55,8 @@ test("@mobile walkthrough points to paint mode on touch devices", async ({ page,
   await next.click();
   await next.click();
   await next.click();
-  await expect(popover.locator(".driver-popover-description")).toContainText("Malen");
-  await expect(page.getByTestId("paint-toggle")).toHaveClass(/driver-active-element/);
+  await expect(popover.locator(".driver-popover-description")).toContainText("Pinsel");
+  await expect(page.getByTestId("paint-dock").locator('[data-tour="brushes"]')).toHaveClass(/driver-active-element/);
   await page.keyboard.press("Escape");
   await expect(popover).toBeHidden();
 });

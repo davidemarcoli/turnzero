@@ -31,6 +31,10 @@ export type WeekGridProps = {
   onDayHeaderClick?: (date: string) => void;
   dayHasNote?: (date: string) => boolean;
   renderDayOverlay?: (date: string, rows: number[]) => React.ReactNode;
+  /** Render only these day indices (phones show one day of the fetched week). */
+  dayIndices?: number[];
+  /** Hide the built-in day header (phones use the week strip instead). */
+  hideHeader?: boolean;
 };
 
 export function WeekGrid(props: WeekGridProps) {
@@ -38,6 +42,10 @@ export function WeekGrid(props: WeekGridProps) {
   const t = useTranslations();
   const fmt = useCalendarFormat();
   const dayIndex = useMemo(() => buildDayIndex(data), [data]);
+  const shown = useMemo(
+    () => (props.dayIndices ?? data.days.map((_, i) => i)).filter((i) => data.days[i]).map((i) => [i, data.days[i]] as const),
+    [data.days, props.dayIndices],
+  );
   const [anchor, setAnchor] = useState<Point | null>(null);
   const [current, setCurrent] = useState<Point | null>(null);
   const activePointer = useRef<number | null>(null);
@@ -123,9 +131,10 @@ export function WeekGrid(props: WeekGridProps) {
       data-mode={mode}
     >
       {/* Day header */}
+      {!props.hideHeader && (
       <div className="sticky top-0 z-20 flex border-b bg-background/95 backdrop-blur">
         <div className="sticky left-0 z-10 w-12 shrink-0 bg-background/95 sm:w-14" />
-        {data.days.map((d) => {
+        {shown.map(([, d]) => {
           const isToday = d.date === props.today;
           return (
             <button
@@ -153,6 +162,7 @@ export function WeekGrid(props: WeekGridProps) {
           );
         })}
       </div>
+      )}
 
       {/* Body */}
       <div
@@ -173,7 +183,7 @@ export function WeekGrid(props: WeekGridProps) {
             </div>
           ))}
         </div>
-        {data.days.map((d, dayIdx) => (
+        {shown.map(([dayIdx, d]) => (
           <div key={d.date} className="relative min-w-0 flex-1 border-l border-(--grid-line)">
             {rows.map((m, rowIdx) => {
               const i = dayIndex[dayIdx].get(m)?.[0];

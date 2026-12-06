@@ -26,7 +26,7 @@ function waitFor(selector: string, timeoutMs = 3000): Promise<Element | undefine
 }
 
 const GRID = '[data-testid="week-grid"], [data-testid="month-grid"]';
-const BRUSHES = '[data-tour="brushes"], [data-testid="paint-toggle"]';
+const BRUSHES = '[data-tour="brushes"]';
 
 /**
  * Guided walkthrough of the calendar. Switches into "my availability" mode midway so the paint

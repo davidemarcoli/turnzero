@@ -167,7 +167,7 @@ export function GameSuggestions({ groupId, session }: { groupId: string; session
               <span className="w-5 text-center text-sm text-muted-foreground tabular-nums">{i + 1}</span>
               <div className="min-w-0 flex-1 space-y-1">
                 <div className="flex items-center gap-1.5">
-                  <span className="truncate font-medium" data-testid="game-name">
+                  <span className="line-clamp-2 font-medium break-words" data-testid="game-name">
                     {g.name}
                   </span>
                   {g.url && (

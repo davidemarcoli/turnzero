@@ -9,7 +9,9 @@ import {
   ChevronsDownUpIcon,
   ChevronsUpDownIcon,
   CircleHelpIcon,
+  EllipsisIcon,
   PaintbrushIcon,
+  PlusIcon,
   UsersIcon,
 } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -17,12 +19,25 @@ import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Segmented } from "@/components/app/segmented";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useMediaQuery, useVisibleDayCount } from "@/hooks/use-media-query";
 import {
   addDays,
   addMonths,
+  diffDays,
   isoWeek,
   isValidISODate,
   monthGridStart,
@@ -30,11 +45,12 @@ import {
   todayIn,
 } from "@/lib/calendar";
 import { useTRPC } from "@/lib/trpc/client";
+import { cn } from "@/lib/utils";
 import { scoreInstants } from "./grid-model";
 import { Legend } from "./legend";
 import { MemberFilter } from "./member-filter";
 import { MonthGrid } from "./month-grid";
-import { PaintToolbar } from "./paint-toolbar";
+import { PaintDock, PaintToolbar } from "./paint-toolbar";
 import { RulesDialog } from "./rules-dialog";
 import { SlotDetail, type PlanRequest } from "./slot-detail";
 import { BRUSHES, type Brush, type CalendarMode, type CalendarViewKind, type CellRef } from "./types";
@@ -42,16 +58,17 @@ import { useAvailabilityEditor } from "./use-availability-editor";
 import { useCalendarTour } from "./use-calendar-tour";
 import { useCalendarFormat } from "./use-format";
 import { WeekGrid, type WeekGridProps } from "./week-grid";
+import { WeekStrip } from "./week-strip";
 
 export type CalendarExtensions = {
   onPlan?: (req: PlanRequest) => void;
+  onNewSession?: () => void;
   onDayHeaderClick?: (date: string) => void;
-  dayHasNote?: (date: string) => boolean;
+  noteFor?: (date: string) => string | undefined;
   confirmedOn?: (date: string) => number;
   renderDayOverlay?: WeekGridProps["renderDayOverlay"];
-  /** Called with the currently visible local date range [from, from + days). */
+  /** Called with the fetched local date range [from, from + days). */
   onRangeChange?: (range: { from: string; days: number }) => void;
-  toolbarExtra?: React.ReactNode;
 };
 
 export function CalendarView({
@@ -94,6 +111,7 @@ export function CalendarView({
   );
 
   const dayCount = useVisibleDayCount();
+  const phone = dayCount === 1;
   const finePointer = useMediaQuery("(pointer: fine)", true);
   const [touchPaint, setTouchPaint] = useState(false);
   const [expanded, setExpanded] = useState(false);
@@ -102,10 +120,12 @@ export function CalendarView({
   const [selected, setSelected] = useState<{ cell: CellRef; anchor: HTMLElement } | null>(null);
   const [rulesOpen, setRulesOpen] = useState(false);
 
+  // Phones fetch the whole week (for the week strip) but render a single day.
   const range = useMemo(() => {
     if (view === "month") return { from: monthGridStart(date), days: 42 };
-    return { from: dayCount === 7 ? startOfWeek(date) : date, days: dayCount };
-  }, [view, date, dayCount]);
+    if (phone || dayCount === 7) return { from: startOfWeek(date), days: 7 };
+    return { from: date, days: dayCount };
+  }, [view, date, dayCount, phone]);
   const step = (dir: 1 | -1) =>
     setParams({ date: view === "month" ? addMonths(date, dir) : addDays(date, dir * dayCount) });
 
@@ -143,19 +163,39 @@ export function CalendarView({
     () => (data ? scoreInstants(data.instants.length, reference, group.heatmapConfig) : []),
     [data, reference, group.heatmapConfig],
   );
+  const phoneDayIdx = data && phone ? diffDays(data.days[0].date, date) : null;
+
+  const editing = mode === "edit";
+  const useDock = editing && !finePointer;
+  const setMode = (m: CalendarMode) => {
+    setSelected(null);
+    setParams({ mode: m === "heatmap" ? null : m });
+  };
+
+  // Phones: painting is a focused mode – the tab bar steps aside for the tool dock.
+  useEffect(() => {
+    if (!(editing && phone)) return;
+    document.documentElement.dataset.focus = "";
+    return () => {
+      delete document.documentElement.dataset.focus;
+    };
+  }, [editing, phone]);
 
   // Keyboard shortcuts.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
-      if (target?.closest("input, textarea, select, [contenteditable=true], [role=dialog]")) return;
-      if (mode === "edit" && (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "z") {
+      if (target?.closest("input, textarea, select, [contenteditable=true]")) return;
+      // Ignore keys inside open dialogs – but not while one is animating closed (focus lingers there).
+      const dialog = target?.closest("[role=dialog], [role=alertdialog]");
+      if (dialog && !dialog.matches("[data-closed], [data-ending-style]")) return;
+      if (editing && (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "z") {
         e.preventDefault();
         editor.undo();
         return;
       }
       if (e.metaKey || e.ctrlKey || e.altKey) return;
-      if (mode === "edit" && /^[1-5]$/.test(e.key)) setBrush(BRUSHES[Number(e.key) - 1]);
+      if (editing && /^[1-5]$/.test(e.key)) setBrush(BRUSHES[Number(e.key) - 1]);
       else if (e.key === "ArrowLeft") step(-1);
       else if (e.key === "ArrowRight") step(1);
       else if (e.key === "t") setParams({ date: null });
@@ -168,7 +208,7 @@ export function CalendarView({
   const swipe = useRef<{ x: number; y: number } | null>(null);
   const swipeHandlers = {
     onTouchStart: (e: React.TouchEvent) => {
-      swipe.current = mode === "edit" && touchPaint ? null : { x: e.touches[0].clientX, y: e.touches[0].clientY };
+      swipe.current = editing && touchPaint ? null : { x: e.touches[0].clientX, y: e.touches[0].clientY };
     },
     onTouchEnd: (e: React.TouchEvent) => {
       const s = swipe.current;
@@ -180,133 +220,229 @@ export function CalendarView({
     },
   };
 
-  const title =
-    view === "month"
-      ? fmt.date(date, { month: "long", year: "numeric" })
-      : fmt.date(range.from, { month: "long", year: "numeric" });
-
-  const editing = mode === "edit";
-  const showBottomToolbar = editing && !finePointer;
   const tour = useCalendarTour({
     autoStart: autoStartTour,
     ready: !!data,
     touch: !finePointer,
-    enterEditMode: () => {
-      setSelected(null);
-      setParams({ mode: "edit" });
-    },
+    enterEditMode: () => setMode("edit"),
   });
 
+  const title =
+    view === "month"
+      ? fmt.date(date, { month: "long", year: "numeric" })
+      : fmt.date(phone ? date : range.from, { month: phone ? "short" : "long", year: "numeric" });
+  const hoursLabel = expanded
+    ? t("calendar.collapseHours", {
+        from: fmt.time(group.visibleStartMin),
+        to: group.visibleEndMin === 1440 ? "24:00" : fmt.time(group.visibleEndMin),
+      })
+    : t("calendar.expandHours");
+
+  const viewToggle = (
+    <Segmented
+      label={t("calendar.view")}
+      value={view}
+      onChange={(v) => setParams({ view: v === "week" ? null : v })}
+      options={[
+        { value: "week", label: t("calendar.week"), icon: CalendarRangeIcon, testId: "view-week" },
+        { value: "month", label: t("calendar.month"), icon: CalendarDaysIcon, testId: "view-month" },
+      ]}
+    />
+  );
+  const modeToggle = (
+    <Segmented
+      label={t("calendar.myAvailability")}
+      value={mode}
+      onChange={setMode}
+      className={cn(phone && "flex-1 [&>button]:flex-1 [&>button]:justify-center [&_span]:not-sr-only")}
+      options={[
+        { value: "heatmap", label: t("calendar.heatmap"), icon: UsersIcon, testId: "mode-heatmap" },
+        {
+          value: "edit",
+          label: phone ? t("calendar.myAvailabilityShort") : t("calendar.myAvailability"),
+          icon: PaintbrushIcon,
+          testId: "mode-edit",
+        },
+      ]}
+    />
+  );
   const memberFilter = !editing && data && (
     <MemberFilter members={data.members} selected={filter} onChange={setFilter} />
   );
-  const hoursToggle = view === "week" && (
-    <Button variant="ghost" className="h-11 sm:h-8" onClick={() => setExpanded((e) => !e)} data-testid="toggle-hours">
-      {expanded ? <ChevronsDownUpIcon /> : <ChevronsUpDownIcon />}
-      <span className="max-md:sr-only">
-        {expanded
-          ? t("calendar.collapseHours", {
-              from: fmt.time(group.visibleStartMin),
-              to: group.visibleEndMin === 1440 ? "24:00" : fmt.time(group.visibleEndMin),
-            })
-          : t("calendar.expandHours")}
-      </span>
-    </Button>
+  const navButtons = (size: "phone" | "desktop", only?: "prev" | "next") => (
+    <>
+      {only !== "next" && (
+      <Button
+        variant="ghost"
+        size="icon-lg"
+        className={size === "phone" ? "size-11" : "size-8"}
+        onClick={() => step(-1)}
+        aria-label={t("calendar.previous")}
+        data-testid="nav-prev"
+      >
+        <ChevronLeftIcon />
+      </Button>
+      )}
+      {size === "desktop" && (
+        <Button variant="outline" className="h-8" onClick={() => setParams({ date: null })}>
+          {t("calendar.today")}
+        </Button>
+      )}
+      {only !== "prev" && (
+      <Button
+        variant="ghost"
+        size="icon-lg"
+        className={size === "phone" ? "size-11" : "size-8"}
+        onClick={() => step(1)}
+        aria-label={t("calendar.next")}
+        data-testid="nav-next"
+      >
+        <ChevronRightIcon />
+      </Button>
+      )}
+    </>
+  );
+  const titleEl = (
+    <h1 className="min-w-0 truncate text-base font-semibold capitalize sm:text-lg" data-testid="calendar-title">
+      {title}
+      {view === "week" && (
+        <span className="ml-2 text-sm font-normal text-muted-foreground">
+          {t("calendar.weekNumber", { week: isoWeek(phone ? date : range.from) })}
+        </span>
+      )}
+    </h1>
   );
 
   return (
-    <div className="flex h-[calc(100dvh-3.5rem)] flex-col [--row-h:1.75rem] sm:[--row-h:1.5rem]">
-      {/* Toolbar */}
-      <div className="space-y-2 border-b px-2 py-2 sm:px-4">
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center gap-0.5">
-            <Button variant="ghost" size="icon-lg" className="size-11 sm:size-8" onClick={() => step(-1)} aria-label={t("calendar.previous")} data-testid="nav-prev">
-              <ChevronLeftIcon />
-            </Button>
-            <Button variant="outline" className="h-11 sm:h-8" onClick={() => setParams({ date: null })}>
+    <div className="flex h-[calc(100dvh-var(--header-h)-var(--tabbar-h))] flex-col [--row-h:2rem] sm:[--row-h:1.5rem]">
+      {phone ? (
+        /* ---------------------------- phone toolbar ---------------------------- */
+        <div className="space-y-2 pt-1.5">
+          <div className="flex items-center gap-1 px-1">
+            {navButtons("phone", "prev")}
+            <div className="min-w-0 flex-1 text-center">{titleEl}</div>
+            {navButtons("phone", "next")}
+            <Button variant="outline" className="h-10 px-3" onClick={() => setParams({ date: null })}>
               {t("calendar.today")}
             </Button>
-            <Button variant="ghost" size="icon-lg" className="size-11 sm:size-8" onClick={() => step(1)} aria-label={t("calendar.next")} data-testid="nav-next">
-              <ChevronRightIcon />
-            </Button>
-          </div>
-          <h1 className="min-w-0 truncate text-base font-semibold capitalize sm:text-lg" data-testid="calendar-title">
-            {title}
-            {view === "week" && (
-              <span className="ml-2 text-sm font-normal text-muted-foreground">
-                {t("calendar.weekNumber", { week: isoWeek(range.from) })}
-              </span>
-            )}
-          </h1>
-          <div className="flex w-full flex-wrap items-center gap-2 sm:ml-auto sm:w-auto">
-            {ext.toolbarExtra}
-            <Tooltip>
-              <TooltipTrigger
-                render={
-                  <Button
-                    variant="ghost"
-                    size="icon-lg"
-                    className="size-11 sm:size-8"
-                    aria-label={t("tour.show")}
-                    onClick={tour.start}
-                    data-testid="start-tour"
-                  />
-                }
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                render={<Button variant="ghost" size="icon-lg" className="size-11" aria-label={t("calendar.more")} data-testid="calendar-more" />}
               >
-                <CircleHelpIcon />
-              </TooltipTrigger>
-              <TooltipContent>{t("tour.show")}</TooltipContent>
-            </Tooltip>
-            <Segmented
-              label={t("calendar.week")}
-              value={view}
-              onChange={(v) => setParams({ view: v === "week" ? null : v })}
-              options={[
-                { value: "week", label: t("calendar.week"), icon: CalendarRangeIcon, testId: "view-week" },
-                { value: "month", label: t("calendar.month"), icon: CalendarDaysIcon, testId: "view-month" },
-              ]}
+                <EllipsisIcon />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-60">
+                <DropdownMenuGroup>
+                  <DropdownMenuLabel>{t("calendar.view")}</DropdownMenuLabel>
+                  <DropdownMenuRadioGroup value={view} onValueChange={(v) => setParams({ view: v === "week" ? null : String(v) })}>
+                    <DropdownMenuRadioItem value="week" className="min-h-10" data-testid="view-week">
+                      {t("calendar.week")}
+                    </DropdownMenuRadioItem>
+                    <DropdownMenuRadioItem value="month" className="min-h-10" data-testid="view-month">
+                      {t("calendar.month")}
+                    </DropdownMenuRadioItem>
+                  </DropdownMenuRadioGroup>
+                </DropdownMenuGroup>
+                <DropdownMenuSeparator />
+                {view === "week" && (
+                  <DropdownMenuCheckboxItem
+                    className="min-h-10"
+                    checked={expanded}
+                    onCheckedChange={(v) => setExpanded(Boolean(v))}
+                    data-testid="toggle-hours"
+                  >
+                    {t("calendar.expandHours")}
+                  </DropdownMenuCheckboxItem>
+                )}
+                <DropdownMenuItem className="min-h-10" onClick={tour.start} data-testid="start-tour">
+                  <CircleHelpIcon />
+                  {t("tour.show")}
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+          <div className="flex items-center gap-2 px-2">
+            {modeToggle}
+            {memberFilter}
+          </div>
+          {view === "week" && data ? (
+            <WeekStrip
+              data={data}
+              rows={rows}
+              scores={scores}
+              mode={mode}
+              me={me}
+              selected={date}
+              today={today}
+              onSelect={(d) => setParams({ date: d })}
+              note={ext.noteFor?.(date)}
+              onNote={ext.onDayHeaderClick && (() => ext.onDayHeaderClick!(date))}
             />
-            <Segmented
-              label={t("calendar.myAvailability")}
-              value={mode}
-              onChange={(v) => {
-                setSelected(null);
-                setParams({ mode: v === "heatmap" ? null : v });
-              }}
-              options={[
-                { value: "heatmap", label: t("calendar.heatmap"), icon: UsersIcon, testId: "mode-heatmap" },
-                { value: "edit", label: t("calendar.myAvailability"), icon: PaintbrushIcon, testId: "mode-edit" },
-              ]}
-            />
-            <div className="ml-auto flex items-center gap-1 sm:hidden">
+          ) : (
+            <div className="border-b" />
+          )}
+        </div>
+      ) : (
+        /* --------------------------- desktop / tablet --------------------------- */
+        <div className="space-y-2 border-b px-4 py-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="flex items-center gap-0.5">{navButtons("desktop")}</div>
+            {titleEl}
+            <div className="ml-auto flex flex-wrap items-center gap-2">
+              {ext.onNewSession && (
+                <Button className="h-8" onClick={ext.onNewSession} data-testid="new-session">
+                  <PlusIcon />
+                  {t("sessions.new")}
+                </Button>
+              )}
+              <Tooltip>
+                <TooltipTrigger
+                  render={
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      aria-label={t("tour.show")}
+                      onClick={tour.start}
+                      data-testid="start-tour"
+                    />
+                  }
+                >
+                  <CircleHelpIcon />
+                </TooltipTrigger>
+                <TooltipContent>{t("tour.show")}</TooltipContent>
+              </Tooltip>
+              {viewToggle}
+              {modeToggle}
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            {editing && !useDock ? (
+              <PaintToolbar
+                brush={brush}
+                onBrush={setBrush}
+                canUndo={editor.canUndo}
+                onUndo={editor.undo}
+                status={editor.status}
+                onOpenRules={() => setRulesOpen(true)}
+              />
+            ) : (
+              <Legend mode={mode} />
+            )}
+            <div className="ml-auto flex items-center gap-2">
               {memberFilter}
-              {hoursToggle}
+              {view === "week" && (
+                <Button variant="ghost" className="h-8" onClick={() => setExpanded((e) => !e)} data-testid="toggle-hours">
+                  {expanded ? <ChevronsDownUpIcon /> : <ChevronsUpDownIcon />}
+                  <span className="max-md:sr-only">{hoursLabel}</span>
+                </Button>
+              )}
             </div>
           </div>
         </div>
-        <div className="hidden flex-wrap items-center gap-2 sm:flex">
-          {editing && !showBottomToolbar ? (
-            <PaintToolbar
-              variant="inline"
-              brush={brush}
-              onBrush={setBrush}
-              canUndo={editor.canUndo}
-              onUndo={editor.undo}
-              status={editor.status}
-              onOpenRules={() => setRulesOpen(true)}
-            />
-          ) : (
-            <Legend mode={mode} />
-          )}
-          <div className="ml-auto flex items-center gap-2">
-            {memberFilter}
-            {hoursToggle}
-          </div>
-        </div>
-      </div>
+      )}
 
       {/* Grid */}
-      <div className="flex min-h-0 flex-1 flex-col" {...swipeHandlers}>
+      <div className="relative flex min-h-0 flex-1 flex-col" {...swipeHandlers}>
         {query.isError ? (
           <p className="p-8 text-center text-sm text-muted-foreground">{t("calendar.loadError")}</p>
         ) : !data ? (
@@ -322,7 +458,7 @@ export function CalendarView({
             today={today}
             onDayClick={(d) => setParams({ view: null, date: d })}
             confirmedOn={ext.confirmedOn}
-            dayHasNote={ext.dayHasNote}
+            dayHasNote={ext.noteFor && ((d) => !!ext.noteFor!(d))}
           />
         ) : (
           <WeekGrid
@@ -338,23 +474,37 @@ export function CalendarView({
             onStroke={editor.applyStroke}
             onCellClick={(cell, anchor) => setSelected({ cell, anchor })}
             onDayHeaderClick={ext.onDayHeaderClick}
-            dayHasNote={ext.dayHasNote}
+            dayHasNote={ext.noteFor && ((d) => !!ext.noteFor!(d))}
             renderDayOverlay={ext.renderDayOverlay}
+            dayIndices={phoneDayIdx != null ? [phoneDayIdx] : undefined}
+            hideHeader={phone}
           />
+        )}
+
+        {/* Phones: floating "plan session" action. */}
+        {phone && !editing && ext.onNewSession && (
+          <Button
+            className="absolute right-4 bottom-4 z-30 size-14 rounded-full shadow-lg"
+            onClick={ext.onNewSession}
+            aria-label={t("sessions.newTitle")}
+            data-testid="new-session"
+          >
+            <PlusIcon className="size-6" />
+          </Button>
         )}
       </div>
 
-      {showBottomToolbar && (
-        <PaintToolbar
-          variant="bottom"
+      {useDock && (
+        <PaintDock
           brush={brush}
           onBrush={setBrush}
           canUndo={editor.canUndo}
           onUndo={editor.undo}
           status={editor.status}
           onOpenRules={() => setRulesOpen(true)}
-          touchPaint={touchPaint}
-          onTouchPaint={setTouchPaint}
+          painting={touchPaint}
+          onPainting={setTouchPaint}
+          onDone={() => setMode("heatmap")}
         />
       )}
 

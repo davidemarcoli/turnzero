@@ -71,8 +71,8 @@ function DetailBody({ data, cell, members, score, onPlan, onClose }: Props & { c
   const idx = slot.i[0];
   const block = findBlock(data, cell.day, cell.localMin, members);
   const dateLabel = fmt.date(day.date, { weekday: "short", day: "numeric", month: "short" });
-  const title = `${dateLabel}, ${fmt.time(cell.localMin)}–${fmt.time(cell.localMin + 30)}`;
-  const blockRange = `${fmt.date(day.date, { weekday: "short" })}, ${fmt.time(block.startMin)}–${fmt.time(block.endMin)}`;
+  const title = `${dateLabel}, ${fmt.time(cell.localMin)}–${(cell.localMin + 30 === 1440 ? "24:00" : fmt.time(cell.localMin + 30))}`;
+  const blockRange = `${fmt.date(day.date, { weekday: "short" })}, ${fmt.time(block.startMin)}–${(block.endMin === 1440 ? "24:00" : fmt.time(block.endMin))}`;
 
   const Title = isDesktop ? "h3" : DrawerTitle;
   return (

@@ -147,8 +147,8 @@ function SessionForm({
         <Label htmlFor="s-title">{t("sessions.fieldTitle")}</Label>
         <Input id="s-title" value={title} onChange={(e) => setTitle(e.target.value)} required maxLength={120} />
       </div>
-      <div className="grid grid-cols-[1fr_auto_auto] gap-2">
-        <div className="space-y-2">
+      <div className="grid grid-cols-2 gap-x-2 gap-y-4 sm:grid-cols-[1fr_auto_auto]">
+        <div className="col-span-2 space-y-2 sm:col-span-1">
           <Label htmlFor="s-date">{t("sessions.date")}</Label>
           <Input id="s-date" type="date" value={date} onChange={(e) => e.target.value && setDate(e.target.value)} required />
         </div>
@@ -156,7 +156,7 @@ function SessionForm({
           <Label htmlFor="s-start">{t("sessions.start")}</Label>
           <NativeSelect
             id="s-start"
-            className="w-24"
+            className="sm:w-24"
             value={startMin}
             onChange={(e) => {
               const v = Number(e.target.value);
@@ -173,7 +173,7 @@ function SessionForm({
         </div>
         <div className="space-y-2">
           <Label htmlFor="s-end">{t("sessions.end")}</Label>
-          <NativeSelect id="s-end" className="w-32" value={endMin} onChange={(e) => setEndMin(Number(e.target.value))}>
+          <NativeSelect id="s-end" className="sm:w-32" value={endMin} onChange={(e) => setEndMin(Number(e.target.value))}>
             {endOptions.map((m) => (
               <option key={m} value={m}>
                 {m === 1440 ? "24:00" : fmt.time(m % 1440)}

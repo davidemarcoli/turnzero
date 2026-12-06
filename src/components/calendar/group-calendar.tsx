@@ -1,15 +1,11 @@
 "use client";
 
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
-import { PlusIcon } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useTranslations } from "next-intl";
 import { useCallback, useMemo, useState } from "react";
 import { DayNoteDialog } from "@/components/sessions/day-note-dialog";
 import { defaultDraft, SessionDialog, type SessionDraft } from "@/components/sessions/session-dialog";
-import { Button } from "@/components/ui/button";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { addDays, createLocalPartsResolver, isValidISODate, localToInstant, startOfDayInstant } from "@/lib/calendar";
 import { useTRPC } from "@/lib/trpc/client";
 import { cn } from "@/lib/utils";
@@ -20,7 +16,6 @@ const localParts = createLocalPartsResolver();
 
 /** Calendar + group features: session overlays, day notes, "plan session". */
 export function GroupCalendar({ groupId, userId, showTour }: { groupId: string; userId: string; showTour: boolean }) {
-  const t = useTranslations();
   const fmt = useCalendarFormat();
   const trpc = useTRPC();
   const params = useSearchParams();
@@ -128,20 +123,10 @@ export function GroupCalendar({ groupId, userId, showTour }: { groupId: string; 
           onRangeChange: setRange,
           onPlan: (req) => setDraft({ start: req.start, end: req.end }),
           onDayHeaderClick: setNoteDate,
-          dayHasNote: (d) => noteMap.has(d),
+          noteFor: (d) => noteMap.get(d),
+          onNewSession: newSession,
           confirmedOn,
           renderDayOverlay,
-          toolbarExtra: (
-            <Tooltip>
-              <TooltipTrigger
-                render={<Button className="h-11 sm:h-8" onClick={newSession} data-testid="new-session" />}
-              >
-                <PlusIcon />
-                <span className="max-sm:sr-only">{t("sessions.new")}</span>
-              </TooltipTrigger>
-              <TooltipContent>{t("sessions.newTitle")}</TooltipContent>
-            </Tooltip>
-          ),
         }}
       />
       <SessionDialog

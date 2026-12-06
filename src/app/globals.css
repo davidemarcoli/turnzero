@@ -262,3 +262,23 @@
 .turnzero-tour .driver-popover-arrow-side-right.driver-popover-arrow { border-right-color: var(--popover); }
 .turnzero-tour .driver-popover-arrow-side-top.driver-popover-arrow { border-top-color: var(--popover); }
 .turnzero-tour .driver-popover-arrow-side-bottom.driver-popover-arrow { border-bottom-color: var(--popover); }
+
+/* ------------------------------------------------------------------ */
+/* Mobile app chrome                                                   */
+/* ------------------------------------------------------------------ */
+:root {
+  --header-h: 3.5rem;
+  --tabbar-h: 0px;
+}
+@media (max-width: 639.98px) {
+  :root[data-tabbar] {
+    --tabbar-h: calc(3.75rem + env(safe-area-inset-bottom));
+  }
+  /* Focus mode (e.g. painting availability) hides the tab bar to give the grid the space. */
+  :root[data-tabbar][data-focus] {
+    --tabbar-h: 0px;
+  }
+  :root[data-focus] .mobile-tabbar {
+    display: none;
+  }
+}

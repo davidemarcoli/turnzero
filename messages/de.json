@@ -146,7 +146,12 @@
     "override": "für dieses Datum gesetzt",
     "dstGap": "Diese Uhrzeit existiert nicht (Zeitumstellung)",
     "loadError": "Verfügbarkeit konnte nicht geladen werden.",
-    "noMembersSelected": "Keine Mitglieder ausgewählt"
+    "noMembersSelected": "Keine Mitglieder ausgewählt",
+    "done": "Fertig",
+    "note": "Notiz",
+    "more": "Mehr",
+    "view": "Ansicht",
+    "myAvailabilityShort": "Meine Zeiten"
   },
   "errors": {
     "notFound": "Nicht gefunden",
@@ -301,12 +306,20 @@
     "modeBody": "Hier wechselst du in deinen persönlichen Kalender und trägst ein, wann du Zeit hast.",
     "brushesTitle": "Zeiten einmalen",
     "brushesBody": "Wähle einen Pinsel und zieh über die Felder – auch über mehrere Tage. Tastenkürzel: 1–5 wählen den Pinsel, Strg/⌘+Z macht rückgängig.",
-    "brushesBodyTouch": "Aktiviere „Malen“, wähle einen Pinsel und wische über die Felder. Ohne Malmodus scrollst du ganz normal.",
+    "brushesBodyTouch": "Wähle einen Pinsel und wische über die Felder. Mit ✋ Scrollen bewegst du den Kalender ganz normal. „Fertig“ bringt dich zurück zur Gruppenansicht.",
     "rulesTitle": "Wiederkehrende Zeiten",
     "rulesBody": "Lege fest, wann du normalerweise kannst, z. B. „jeden Freitag 18–23 Uhr“. Einzelne Tage kannst du danach im Kalender jederzeit ändern.",
     "sessionTitle": "Spieleabend planen",
     "sessionBody": "Termin gefunden? Plane hier einen Spieleabend – oder direkt aus einem Heatmap-Feld heraus. Dort stimmt ihr auch über Spiele ab.",
     "doneTitle": "Alles bereit! 🎲",
     "doneBody": "Trag jetzt deine Verfügbarkeit ein – je mehr mitmachen, desto aussagekräftiger wird die Heatmap. Die Tour startest du jederzeit wieder über den ?-Knopf."
+  },
+  "statesShort": {
+    "HAND": "Scrollen",
+    "YES": "Ja",
+    "MAYBE": "Notfalls",
+    "NO": "Nein",
+    "UNSET": "Leer",
+    "RESET": "Regel"
   }
 }

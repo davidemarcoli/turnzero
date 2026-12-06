@@ -146,7 +146,12 @@
     "override": "set for this date",
     "dstGap": "This time does not exist (DST change)",
     "loadError": "Could not load availability.",
-    "noMembersSelected": "No members selected"
+    "noMembersSelected": "No members selected",
+    "done": "Done",
+    "note": "Note",
+    "more": "More",
+    "view": "View",
+    "myAvailabilityShort": "My times"
   },
   "errors": {
     "notFound": "Not found",
@@ -301,12 +306,20 @@
     "modeBody": "Switch to your personal calendar here to enter when you have time.",
     "brushesTitle": "Paint your time",
     "brushesBody": "Pick a brush and drag across the slots – even across several days. Shortcuts: 1–5 select a brush, Ctrl/⌘+Z undoes.",
-    "brushesBodyTouch": "Turn on “Paint”, pick a brush and swipe across the slots. With paint mode off you scroll as usual.",
+    "brushesBodyTouch": "Pick a brush and swipe across the slots. With ✋ Scroll selected, the calendar scrolls as usual. “Done” takes you back to the group view.",
     "rulesTitle": "Recurring times",
     "rulesBody": "Set when you're usually free, e.g. “every Friday 18:00–23:00”. You can still change single days in the calendar afterwards.",
     "sessionTitle": "Plan a game night",
     "sessionBody": "Found a good slot? Plan a session here – or straight from a heatmap slot. That's also where you vote on games.",
     "doneTitle": "You're all set! 🎲",
     "doneBody": "Now enter your availability – the more people join in, the more useful the heatmap gets. You can restart this tour anytime with the ? button."
+  },
+  "statesShort": {
+    "HAND": "Scroll",
+    "YES": "Yes",
+    "MAYBE": "If needed",
+    "NO": "No",
+    "UNSET": "Clear",
+    "RESET": "Rule"
   }
 }
