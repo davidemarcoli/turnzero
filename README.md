@@ -28,10 +28,10 @@ Why SQLite: a group planner has very little write traffic. A single file in a Do
 
 ## Local development
 
-The repo ships a Nix flake with Node 24, pnpm, sqlite and Playwright browsers:
+The repo ships a Nix flake (in `nix/`) with Node 24, pnpm, sqlite and Playwright browsers. It lives in a subdirectory because Nix cannot read SHA-256 git repos via `git+file:`:
 
 ```bash
-nix develop          # or `direnv allow` (uses .envrc)
+nix develop path:./nix   # or `direnv allow` (uses .envrc)
 pnpm install
 cp .env.example .env.local   # fill in AUTH_SECRET (+ Discord credentials)
 pnpm dev             # http://localhost:3000 – migrations run automatically on start
