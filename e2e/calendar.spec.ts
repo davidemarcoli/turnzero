@@ -20,6 +20,7 @@ test("recurring rule can be overridden on a single date and reset again", async 
   await page.getByTestId("save-rule").click();
   await expect(page.getByTestId("rule-list").getByRole("listitem")).toHaveCount(1);
   await page.keyboard.press("Escape");
+  await expect(page.getByTestId("rules-dialog")).toBeHidden();
 
   const c1900 = cell(page, FRIDAY, 19 * 60);
   const c1930 = cell(page, FRIDAY, 19 * 60 + 30);
